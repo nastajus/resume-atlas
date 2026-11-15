@@ -1,0 +1,5 @@
+~*
+*.pdf
+build/
+Thumbs.db
+*.lnk

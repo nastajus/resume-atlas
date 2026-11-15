@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Resume Atlas: Firefox",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/resume-browser/server.js",
+      "cwd": "${workspaceFolder}/resume-browser",
+      "env": {
+        "OPEN_FIREFOX": "1",
+        "RESUME_ATLAS_PORT": "43117"
+      },
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Resume Atlas: dev server",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "dev"],
+      "options": {
+        "cwd": "${workspaceFolder}/resume-browser",
+        "env": {
+          "RESUME_ATLAS_PORT": "43117"
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "resume-atlas",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^> resume-archive-browser@.* dev$",
+          "endsPattern": "^Resume archive browser verified: http://127\\.0\\.0\\.1:\\d+$"
+        }
+      },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}

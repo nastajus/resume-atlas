@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>Resume Atlas</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="/brand/resume-atlas-icon-64.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Resume Atlas home">
+          <img class="brand-mark" src="/brand/resume-atlas-icon-64.png" width="34" height="34" alt="" />
+          <span><strong>Resume Atlas</strong><small>Personal archive</small></span>
+        </a>
+        <nav class="section-tabs" aria-label="Application sections">
+          <button class="section-tab active" data-section="library">Library</button>
+          <button class="section-tab" data-section="guidance">Market guide <span class="soon">Soon</span></button>
+        </nav>
+        <div class="top-actions">
+          <span class="scan-state" id="scanState"><i></i> Scanning…</span>
+          <button class="icon-button" id="refreshButton" title="Rescan archive" aria-label="Rescan archive">↻</button>
+        </div>
+      </header>
+
+      <main class="workspace" id="librarySection">
+        <aside class="sidebar" aria-label="Resume archive navigation">
+          <div class="sidebar-head">
+            <div class="eyebrow-row"><span class="eyebrow">Archive</span><span id="resultCount">—</span></div>
+            <label class="search-box">
+              <span>⌕</span>
+              <input id="searchInput" type="search" placeholder="Find a resume…" autocomplete="off" />
+              <kbd>/</kbd>
+            </label>
+            <div class="scope-switch" id="scopeSwitch" role="group" aria-label="Document scope" title="Scroll while hovering to switch scope">
+              <button class="active" data-scope="resumes">Resumes</button>
+              <button data-scope="all">All documents</button>
+            </div>
+          </div>
+          <div class="filter-wrap">
+            <div class="filter-label">
+              <span class="filter-label-start"><button class="sidebar-toggle" id="toggleSidebar" type="button" aria-expanded="true" title="Hide sidebar"><span aria-hidden="true">◀</span></button><span>Focus</span></span>
+              <button id="clearFilters">Clear</button>
+            </div>
+            <div class="category-chips" id="categoryChips"></div>
+          </div>
+          <div class="tree-toolbar">
+            <span>Files</span>
+            <div>
+              <button id="collapseAll" title="Collapse all folders">−</button>
+              <button id="expandAll" title="Expand all folders">+</button>
+            </div>
+          </div>
+          <div class="sidebar-scroll" id="sidebarScroll">
+            <div class="file-tree" id="fileTree" role="tree" aria-label="Resume files"></div>
+            <section class="research-panel" id="researchPanel" aria-label="Research artifacts">
+              <button class="research-header" id="researchToggle" aria-expanded="true">
+                <span><i>R</i> Research</span><span><small id="researchCount">—</small><b>⌄</b></span>
+              </button>
+              <div class="research-tree" id="researchTree"></div>
+            </section>
+          </div>
+          <div class="sidebar-foot">
+            <span><kbd>J</kbd><kbd>K</kbd> navigate</span>
+            <span><kbd>Shift</kbd> scroll sideways</span>
+            <span><kbd>↵</kbd> open</span>
+          </div>
+        </aside>
+        <div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-label="Resize archive sidebar" aria-orientation="vertical" aria-valuemin="240" aria-valuemax="540" tabindex="0"></div>
+
+        <section class="viewer" id="viewer">
+          <button class="sidebar-restore" id="restoreSidebar" type="button" aria-expanded="false" title="Show sidebar"><span aria-hidden="true">▶</span></button>
+          <div class="empty-state" id="emptyState">
+            <span class="empty-glyph">✦</span>
+            <p class="eyebrow">Your working archive</p>
+            <h1>Find the right story.</h1>
+            <p>Choose a resume from the tree, or search by role, year, version, or format.</p>
+            <button id="openFirst">Open most recent resume</button>
+          </div>
+
+          <div class="document-view hidden" id="documentView">
+            <div class="document-header">
+              <div class="document-heading">
+                <div class="breadcrumbs" id="breadcrumbs"></div>
+                <h1 id="documentTitle"></h1>
+                <div class="document-meta" id="documentMeta"></div>
+              </div>
+              <div class="document-actions">
+                <div class="zoom-control" id="zoomControl" title="Interface text size — scroll while hovering">
+                  <button id="fontDecrease" aria-label="Decrease interface text size">A−</button>
+                  <output id="fontZoom" title="Reset interface text size" role="button" tabindex="0" aria-label="Reset interface text size">100%</output>
+                  <button id="fontIncrease" aria-label="Increase interface text size">A+</button>
+                </div>
+                <button class="view-toggle" id="toggleRelated" aria-pressed="true" title="Hide bottom bar"><span aria-hidden="true">▤</span><span class="control-label">Bottom bar</span></button>
+                <button class="view-toggle" id="toggleReflow" aria-pressed="false" title="Reflow document to fit reader"><span aria-hidden="true">↵</span><span class="control-label">Wrap</span></button>
+                <button class="view-toggle" id="toggleFitWidth" aria-pressed="false" title="Fit fixed page to width"><span aria-hidden="true">↔</span><span class="control-label">Fit</span></button>
+                <button class="view-toggle" id="toggleFocus" aria-pressed="false" title="Maximize reading height (F)"><span aria-hidden="true">⛶</span><span class="control-label">Focus</span></button>
+                <button id="previousButton" title="Previous resume (K or scroll up while hovering)"><span>↑</span> Previous</button>
+                <button id="nextButton" title="Next resume (J or scroll down while hovering)">Next <span>↓</span></button>
+              </div>
+            </div>
+            <div class="document-stage" id="documentStage">
+              <div class="loading-card" id="loadingCard"><i></i><span>Preparing preview…</span></div>
+              <article class="paper hidden" id="htmlPreview"></article>
+              <iframe class="pdf-frame hidden" id="pdfPreview" title="PDF preview"></iframe>
+              <div class="preview-error hidden" id="previewError">
+                <span>!</span><h2>Preview unavailable</h2><p id="errorMessage"></p>
+                <a id="errorOpenOriginal" target="_blank">Open the original file</a>
+              </div>
+            </div>
+            <div class="related-strip" id="bottomBar">
+              <div class="related-intro">
+                <span class="eyebrow" id="bottomBarEyebrow">Nearby</span><strong id="bottomBarTitle">Similar resumes</strong><small id="bottomBarCaption">Scroll while hovering · lightweight signal</small>
+                <button class="preview-reliability hidden" id="previewReliability" aria-describedby="reliabilityDetail">
+                  <span class="reliability-score" id="reliabilityScore">—</span>
+                  <span class="reliability-label" id="reliabilityLabel">DOCX preview</span>
+                  <span class="reliability-detail" id="reliabilityDetail" role="tooltip"></span>
+                </button>
+              </div>
+              <div class="related-list" id="relatedList"></div>
+            </div>
+          </div>
+          <div class="document-context-menu hidden" id="documentContextMenu" role="menu" aria-label="Document options">
+            <a id="openOriginal" role="menuitem" target="_blank" rel="noreferrer"><span>Open original</span><b>↗</b></a>
+            <div class="sidebar-context-options hidden" id="sidebarContextOptions">
+              <hr />
+              <button id="toggleSidebarHead" role="menuitemcheckbox" aria-checked="true"><span class="context-option-name"><i aria-hidden="true">▰</i>Sidebar header</span><b>Show</b></button>
+              <button id="toggleFlatTree" role="menuitemcheckbox" aria-checked="false"><span class="context-option-name"><i aria-hidden="true">≡</i>Flat file list</span><b>Off</b></button>
+              <button id="toggleMultilineTitles" role="menuitemcheckbox" aria-checked="false"><span class="context-option-name"><i aria-hidden="true">↵</i>Multiline titles</span><b>Off</b></button>
+              <button id="toggleMarkerPopout" role="menuitemcheckbox" aria-checked="false"><span class="context-option-name"><i aria-hidden="true">⇥</i>Marker palette pop-out</span><b>Off</b></button>
+              <button id="toggleShadowFiles" role="menuitemcheckbox" aria-checked="true"><span class="context-option-name"><i aria-hidden="true">⊘</i><span>Shadow extracts <small id="shadowFileCount">—</small></span></span><b>Hide</b></button>
+              <hr />
+              <span class="context-menu-label">Show file types</span>
+              <button data-format-filter="docx" role="menuitemcheckbox" aria-checked="true"><span class="context-option-name"><i class="context-format-icon docx" aria-hidden="true">W</i>Word documents</span><b>On</b></button>
+              <button data-format-filter="pdf" role="menuitemcheckbox" aria-checked="true"><span class="context-option-name"><i class="context-format-icon pdf" aria-hidden="true">P</i>PDF documents</span><b>On</b></button>
+              <button data-format-filter="md" role="menuitemcheckbox" aria-checked="true"><span class="context-option-name"><i class="context-format-icon md" aria-hidden="true">M</i>Markdown files</span><b>On</b></button>
+              <hr />
+              <span class="context-menu-label">Interface text</span>
+              <div class="context-zoom-row" id="contextZoomRow" role="group" aria-label="Interface text size" title="Scroll while hovering to change text size">
+                <button id="sidebarFontDecrease" aria-label="Decrease interface text size" title="Text down">A−</button>
+                <button id="sidebarFontReset" aria-label="Reset interface text size" title="Reset interface text size">100%</button>
+                <button id="sidebarFontIncrease" aria-label="Increase interface text size" title="Text up">A+</button>
+              </div>
+            </div>
+            <div class="document-context-options hidden" id="documentContextOptions">
+              <hr />
+              <button id="toggleFormatTints" role="menuitemcheckbox" aria-checked="true" title="Tint only the canvas around the page: Word blue, PDF red, Markdown neutral"><span class="context-option-name"><i aria-hidden="true">◐</i>Colour canvas by file type</span><b>On</b></button>
+              <button id="toggleFitPageWidth" role="menuitemcheckbox" aria-checked="false"><span class="context-option-name"><i aria-hidden="true">↔</i>Fit fixed page to width</span><b>Off</b></button>
+              <button id="cycleTableGuides" role="menuitem" data-guide-state="full"><span class="context-option-name"><i aria-hidden="true">▦</i>Table guides</span><b>Full</b></button>
+              <button id="toggleMarkdownStyle" class="hidden" role="menuitemcheckbox" aria-checked="false"><span>VS Code Markdown view</span><b>Atlas</b></button>
+            </div>
+            <div class="context-menu-footer"><button class="context-menu-ok" id="contextMenuOk" type="button">OK</button></div>
+          </div>
+        </section>
+      </main>
+
+      <main class="guidance-view hidden" id="guidanceSection">
+        <section class="guidance-hero">
+          <span class="eyebrow">Planned workspace</span>
+          <h1>Turn an archive into a direction.</h1>
+          <p>This area is intentionally scaffolded, ready for target-role evaluation and Canadian NOC / TEER market guidance without mixing those judgments into simple browsing.</p>
+        </section>
+        <section class="guidance-grid">
+          <article><span class="card-number">01</span><h2>Best-fit evaluator</h2><p>Compare selected resumes against a target field or posting, with scoring that can be switched off and re-evaluated.</p><button disabled>Choose target field</button></article>
+          <article><span class="card-number">02</span><h2>NOC / TEER lens</h2><p>Map experience to occupational groups, outlook, qualification gaps, and Canadian-market signals.</p><button disabled>Connect NOC data</button></article>
+          <article><span class="card-number">03</span><h2>Edit guidance</h2><p>Keep concrete rewrite suggestions, missing evidence, and positioning advice beside—not inside—the source file.</p><button disabled>Open advice workspace</button></article>
+        </section>
+        <button class="back-library" data-section="library">← Back to the library</button>
+      </main>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
