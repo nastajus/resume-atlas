@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="resume-browser/public/brand/resume-atlas-mark.png" width="180" alt="Resume Atlas document-and-compass brand mark" />
+  <img src="resume-browser/public/brand/resume-atlas-emblem-detailed.png" width="260" alt="Detailed Resume Atlas document-and-compass emblem" />
 </p>
 
 <h1 align="center">Resume Atlas</h1>
