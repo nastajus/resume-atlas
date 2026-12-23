@@ -78,6 +78,20 @@ The enlarged screenshots use Resume Atlas's 140% interface-text setting and a 18
 
 Requirements: Node.js 18 or newer and npm.
 
+### Windows launcher
+
+Double-click **`Resume Atlas.cmd`** in the repository root. The launcher installs locked dependencies when needed, starts the verified local server on port `43117`, and opens Firefox. Closing its command window stops the server.
+
+To browse an archive stored elsewhere, pass its folder as the first argument:
+
+```powershell
+& ".\Resume Atlas.cmd" "C:\path\to\your\private-resume-archive"
+```
+
+The `RESUME_ATLAS_ARCHIVE_DIR` and `RESUME_ATLAS_PORT` environment variables still override the defaults. Set `RESUME_ATLAS_NO_BROWSER=1` before launch when the server should start without opening Firefox.
+
+### npm
+
 ```powershell
 cd resume-browser
 npm install
