@@ -80,7 +80,7 @@ Requirements: Node.js 18 or newer and npm.
 
 ### Windows launcher
 
-Double-click **`Resume Atlas.cmd`** in the repository root. The launcher installs locked dependencies when needed, starts the verified local server on port `43117`, and opens Firefox. Closing its command window stops the server.
+Double-click **`Resume Atlas.cmd`** in the repository root. The launcher installs locked dependencies when needed, starts the verified local server invisibly in the background on port `43117`, opens Firefox, and closes its own command window immediately. Runtime logs and the background process ID are stored under `%LOCALAPPDATA%\Resume Atlas`.
 
 To browse an archive stored elsewhere, pass its folder as the first argument:
 
@@ -88,7 +88,7 @@ To browse an archive stored elsewhere, pass its folder as the first argument:
 & ".\Resume Atlas.cmd" "C:\path\to\your\private-resume-archive"
 ```
 
-The `RESUME_ATLAS_ARCHIVE_DIR` and `RESUME_ATLAS_PORT` environment variables still override the defaults. Set `RESUME_ATLAS_NO_BROWSER=1` before launch when the server should start without opening Firefox.
+The `RESUME_ATLAS_ARCHIVE_DIR` and `RESUME_ATLAS_PORT` environment variables still override the defaults. Set `RESUME_ATLAS_NO_BROWSER=1` before launch when the server should start without opening Firefox. `RESUME_ATLAS_STATE_DIR` can override the log/PID directory.
 
 ### npm
 

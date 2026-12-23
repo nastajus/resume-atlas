@@ -49,6 +49,7 @@ if not "%~1"=="" (
 
 if not defined RESUME_ATLAS_PORT set "RESUME_ATLAS_PORT=43117"
 if not defined RESUME_ATLAS_NO_BROWSER set "OPEN_FIREFOX=1"
+if not defined RESUME_ATLAS_STATE_DIR set "RESUME_ATLAS_STATE_DIR=%LOCALAPPDATA%\Resume Atlas"
 
 pushd "%RESUME_ATLAS_APP%"
 
@@ -65,22 +66,14 @@ if not exist "node_modules\express\package.json" (
   )
 )
 
-echo.
-echo Starting Resume Atlas
-echo Archive: %RESUME_ATLAS_ARCHIVE_DIR%
-echo Preferred address: http://127.0.0.1:%RESUME_ATLAS_PORT%
-echo Close this window or press Ctrl+C to stop the server.
-echo.
-
-node server.js
-set "RESUME_ATLAS_EXIT=%ERRORLEVEL%"
-
 popd
 
-if not "%RESUME_ATLAS_EXIT%"=="0" (
+powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; New-Item -ItemType Directory -Force -Path $env:RESUME_ATLAS_STATE_DIR | Out-Null; $process = Start-Process -FilePath 'node.exe' -ArgumentList 'server.js' -WorkingDirectory $env:RESUME_ATLAS_APP -WindowStyle Hidden -RedirectStandardOutput (Join-Path $env:RESUME_ATLAS_STATE_DIR 'server.log') -RedirectStandardError (Join-Path $env:RESUME_ATLAS_STATE_DIR 'server-error.log') -PassThru; Set-Content -LiteralPath (Join-Path $env:RESUME_ATLAS_STATE_DIR 'server.pid') -Value $process.Id"
+if errorlevel 1 (
   echo.
-  echo Resume Atlas stopped with exit code %RESUME_ATLAS_EXIT%.
+  echo Resume Atlas could not start its background server.
   pause
+  exit /b 1
 )
 
-exit /b %RESUME_ATLAS_EXIT%
+exit /b 0
